@@ -1,0 +1,15 @@
+module fixture {
+  module msg {
+    module Sample_Constants {
+      const int32 ANSWER = 42;
+      const float WHOLE = 1;
+      const string QUOTED = "a\"b";
+    };
+    struct Sample {
+      uint8 type;
+      string text;
+      sequence<int32> values;
+      int32 large[40];
+    };
+  };
+};

@@ -1,0 +1,13 @@
+module fixture {
+  module action {
+    struct Count_Goal {
+      int32 count;
+    };
+    struct Count_Result {
+      int32 total;
+    };
+    struct Count_Feedback {
+      int32 current;
+    };
+  };
+};
