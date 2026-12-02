@@ -1,0 +1,4 @@
+include("${CMAKE_CURRENT_LIST_DIR}/register_rs.cmake")
+rosidlcpp_generator_rs_extras(
+  "${rosidlcpp_generator_rs_DIR}/../../../lib/rosidlcpp_generator_rs/rosidlcpp_generator_rs"
+  "${rosidlcpp_generator_rs_DIR}/../resource")

@@ -1,0 +1,100 @@
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
+{% for msg in messages %}
+#[link(name = "{{ package }}__rosidl_typesupport_c")]
+extern "C" {
+    fn rosidl_typesupport_c__get_message_type_support_handle__{{ package }}__{{ namespace }}__{{ msg.rust_name }}() -> *const std::ffi::c_void;
+}
+#[link(name = "{{ package }}__rosidl_generator_c")]
+extern "C" {
+    fn {{ package }}__{{ namespace }}__{{ msg.rust_name }}__init(msg: *mut {{ msg.rust_name }}) -> bool;
+    fn {{ package }}__{{ namespace }}__{{ msg.rust_name }}__Sequence__init(seq: *mut rosidl_runtime_rs::Sequence<{{ msg.rust_name }}>, size: usize) -> bool;
+    fn {{ package }}__{{ namespace }}__{{ msg.rust_name }}__Sequence__fini(seq: *mut rosidl_runtime_rs::Sequence<{{ msg.rust_name }}>);
+    fn {{ package }}__{{ namespace }}__{{ msg.rust_name }}__Sequence__copy(input: &rosidl_runtime_rs::Sequence<{{ msg.rust_name }}>, output: *mut rosidl_runtime_rs::Sequence<{{ msg.rust_name }}>) -> bool;
+}
+{% for comment in msg.comments %}
+/// {{ comment }}
+{% endfor %}
+{% if length(msg.comments) == 0 %}
+#[allow(missing_docs)]
+{% endif %}
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[repr(C)]
+#[derive(Clone, Debug, PartialEq, PartialOrd)]
+pub struct {{ msg.rust_name }} {
+{% for field in msg.members %}
+{% for comment in field.comments %}
+    /// {{ comment }}
+{% endfor %}
+{% if length(field.comments) == 0 %}
+    #[allow(missing_docs)]
+{% endif %}
+{% if field.big_array %}
+    #[cfg_attr(feature = "serde", serde(with = "serde_big_array::BigArray"))]
+{% endif %}
+    pub {{ field.rust_name }}: {{ field.rmw_type }},
+{% endfor %}
+}
+{% if length(msg.constants) > 0 %}
+impl {{ msg.rust_name }} {
+{% for constant in msg.constants %}
+{% for comment in constant.comments %}
+    /// {{ comment }}
+{% endfor %}
+{% if length(constant.comments) == 0 %}
+    #[allow(missing_docs)]
+{% endif %}
+    pub const {{ constant.rust_name }}: {{ constant.rust_type }} = {{ constant.rust_value }};
+{% endfor %}
+}
+{% endif %}
+impl Default for {{ msg.rust_name }} {
+    fn default() -> Self {
+        unsafe {
+            let mut msg = std::mem::zeroed();
+            if !{{ package }}__{{ namespace }}__{{ msg.rust_name }}__init(&mut msg as *mut _) {
+                panic!("Call to {{ package }}__{{ namespace }}__{{ msg.rust_name }}__init() failed");
+            }
+            msg
+        }
+    }
+}
+impl rosidl_runtime_rs::SequenceAlloc for {{ msg.rust_name }} {
+    fn sequence_init(seq: &mut rosidl_runtime_rs::Sequence<Self>, size: usize) -> bool {
+        unsafe { {{ package }}__{{ namespace }}__{{ msg.rust_name }}__Sequence__init(seq as *mut _, size) }
+    }
+    fn sequence_fini(seq: &mut rosidl_runtime_rs::Sequence<Self>) {
+        unsafe { {{ package }}__{{ namespace }}__{{ msg.rust_name }}__Sequence__fini(seq as *mut _) }
+    }
+    fn sequence_copy(input: &rosidl_runtime_rs::Sequence<Self>, output: &mut rosidl_runtime_rs::Sequence<Self>) -> bool {
+        unsafe { {{ package }}__{{ namespace }}__{{ msg.rust_name }}__Sequence__copy(input, output as *mut _) }
+    }
+}
+impl rosidl_runtime_rs::Message for {{ msg.rust_name }} {
+    type RmwMsg = Self;
+    fn into_rmw_message(msg: std::borrow::Cow<'_, Self>) -> std::borrow::Cow<'_, Self::RmwMsg> { msg }
+    fn from_rmw_message(msg: Self::RmwMsg) -> Self { msg }
+}
+impl rosidl_runtime_rs::RmwMessage for {{ msg.rust_name }} where Self: Sized {
+    const TYPE_NAME: &'static str = "{{ package }}/{{ namespace }}/{{ msg.rust_name }}";
+    fn get_type_support() -> *const std::ffi::c_void {
+        unsafe { rosidl_typesupport_c__get_message_type_support_handle__{{ package }}__{{ namespace }}__{{ msg.rust_name }}() }
+    }
+}
+{% endfor %}
+{% for service in services %}
+#[link(name = "{{ package }}__rosidl_typesupport_c")]
+extern "C" {
+    fn rosidl_typesupport_c__get_service_type_support_handle__{{ package }}__{{ namespace }}__{{ service }}() -> *const std::ffi::c_void;
+}
+#[allow(missing_docs, non_camel_case_types)]
+pub struct {{ service }};
+impl rosidl_runtime_rs::Service for {{ service }} {
+    type Request = {{ service }}_Request;
+    type Response = {{ service }}_Response;
+    fn get_type_support() -> *const std::ffi::c_void {
+        unsafe { rosidl_typesupport_c__get_service_type_support_handle__{{ package }}__{{ namespace }}__{{ service }}() }
+    }
+}
+{% endfor %}
