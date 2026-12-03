@@ -1,0 +1,84 @@
+#[cfg(feature = "serde")]
+use serde::{Deserialize, Serialize};
+
+{% for msg in messages %}
+{% for comment in msg.comments %}
+/// {{ comment }}
+{% endfor %}
+{% if length(msg.comments) == 0 %}
+#[allow(missing_docs)]
+{% endif %}
+#[cfg_attr(feature = "serde", derive(Deserialize, Serialize))]
+#[derive(Clone, Debug, PartialEq, PartialOrd)]
+pub struct {{ msg.rust_name }} {
+{% for field in msg.members %}
+{% for comment in field.comments %}
+    /// {{ comment }}
+{% endfor %}
+{% if length(field.comments) == 0 %}
+    #[allow(missing_docs)]
+{% endif %}
+{% if field.big_array %}
+    #[cfg_attr(feature = "serde", serde(with = "serde_big_array::BigArray"))]
+{% endif %}
+    pub {{ field.rust_name }}: {{ field.idiomatic_type }},
+{% endfor %}
+}
+{% if length(msg.constants) > 0 %}
+impl {{ msg.rust_name }} {
+{% for constant in msg.constants %}
+{% for comment in constant.comments %}
+    /// {{ comment }}
+{% endfor %}
+{% if length(constant.comments) == 0 %}
+    #[allow(missing_docs)]
+{% endif %}
+    pub const {{ constant.rust_name }}: {{ constant.rust_type }} = {{ constant.rust_value }};
+{% endfor %}
+}
+{% endif %}
+impl Default for {{ msg.rust_name }} {
+    fn default() -> Self {
+        <Self as rosidl_runtime_rs::Message>::from_rmw_message(super::{{ namespace }}::rmw::{{ msg.rust_name }}::default())
+    }
+}
+impl rosidl_runtime_rs::Message for {{ msg.rust_name }} {
+    type RmwMsg = super::{{ namespace }}::rmw::{{ msg.rust_name }};
+    fn into_rmw_message(msg_cow: std::borrow::Cow<'_, Self>) -> std::borrow::Cow<'_, Self::RmwMsg> {
+        match msg_cow {
+            std::borrow::Cow::Owned(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
+{% for field in msg.members %}
+                {{ field.rust_name }}: {{ field.owned }},
+{% endfor %}
+            }),
+            std::borrow::Cow::Borrowed(msg) => std::borrow::Cow::Owned(Self::RmwMsg {
+{% for field in msg.members %}
+                {{ field.rust_name }}: {{ field.borrowed }},
+{% endfor %}
+            }),
+        }
+    }
+    fn from_rmw_message(msg: Self::RmwMsg) -> Self {
+        Self {
+{% for field in msg.members %}
+            {{ field.rust_name }}: {{ field.from }},
+{% endfor %}
+        }
+    }
+}
+{% endfor %}
+{% for service in services %}
+#[link(name = "{{ package }}__rosidl_typesupport_c")]
+extern "C" {
+    fn rosidl_typesupport_c__get_service_type_support_handle__{{ package }}__{{ namespace }}__{{ service }}() -> *const std::ffi::c_void;
+}
+#[allow(missing_docs, non_camel_case_types)]
+pub struct {{ service }};
+impl rosidl_runtime_rs::Service for {{ service }} {
+    type Request = {{ service }}_Request;
+    type Response = {{ service }}_Response;
+    fn get_type_support() -> *const std::ffi::c_void {
+        unsafe { rosidl_typesupport_c__get_service_type_support_handle__{{ package }}__{{ namespace }}__{{ service }}() }
+    }
+}
+{% endfor %}

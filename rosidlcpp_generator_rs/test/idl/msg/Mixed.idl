@@ -1,0 +1,10 @@
+module fixture {
+  module msg {
+    struct Mixed_Request {
+      int32 x;
+    };
+    struct Mixed_Response {
+      int32 y;
+    };
+  };
+};

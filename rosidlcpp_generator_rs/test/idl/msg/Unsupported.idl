@@ -1,0 +1,10 @@
+module fixture {
+  module msg {
+    struct First {
+      int32 x;
+    };
+    struct Second {
+      int32 y;
+    };
+  };
+};
