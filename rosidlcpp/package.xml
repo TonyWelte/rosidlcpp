@@ -18,6 +18,7 @@
   <buildtool_export_depend>rosidlcpp_generator_c</buildtool_export_depend>
   <buildtool_export_depend>rosidlcpp_generator_cpp</buildtool_export_depend>
   <buildtool_export_depend>rosidlcpp_generator_py</buildtool_export_depend>
+  <buildtool_export_depend>rosidlcpp_generator_rs</buildtool_export_depend>
   <buildtool_export_depend>rosidlcpp_generator_type_description</buildtool_export_depend>
   <buildtool_export_depend>rosidlcpp_typesupport_fastrtps_c</buildtool_export_depend>
   <buildtool_export_depend>rosidlcpp_typesupport_introspection_c</buildtool_export_depend>

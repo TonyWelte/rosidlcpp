@@ -1,0 +1,10 @@
+module fixture {
+  module srv {
+    struct Echo_Request {
+      string input;
+    };
+    struct Echo_Response {
+      string output;
+    };
+  };
+};

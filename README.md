@@ -36,6 +36,11 @@ Most of the time spent building interface packages is spent on generating files.
 9. `rosidl_typesupport_introspection_cpp` (2 files including 1 `.cpp`).
 10. `rosidl_generator_py` (2 files including 1 `.c`): Generates the Python API.
 
+When `rosidl_generator_rs` is installed, `rosidlcpp_generator_rs` also replaces
+it with a C++ generator for the Rust crate. It generates idiomatic and RMW
+message, service, and action types in the same `rust/` layout. Rust source
+generation does not use C++ precompiled headers.
+
 I suspect there are two reasons for the generators to need this time:
 - Parsing the IDL files (`rosidl_generator_type_description` generates a single file per message but still takes long).
 - Complex file templates to generate (see the last generator `rosidl_generator_py`).
@@ -124,6 +129,12 @@ source install/setup.bash
 3. Compile as you would normally. Several `--cmake-args` options can be added:
    - `-DCMAKE_DISABLE_PRECOMPILE_HEADERS=ON` Disable precompiled headers (requires CMake v3.16).
    - `-DUSE_ROSIDL_GENERATORS` Disable `rosidlcpp` generators and use the default `rosidl` generators instead.
+
+The Rust generator requires `rosidl_generator_rs` (on Jazzy, the apt package
+`ros-jazzy-rosidl-generator-rs`). To use it independently of the `rosidlcpp`
+meta-package, find `rosidlcpp_generator_rs` before calling
+`rosidl_generate_interfaces`. The generated crate still needs the ROS Rust
+runtime and the C generator and type-support libraries to build and run.
 
 ## TODO
 
